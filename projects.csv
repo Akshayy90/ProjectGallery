@@ -1,0 +1,4 @@
+Project Name,Team Name,Description,GitLab Repo,Production URL
+LifeStream,Blood Bank Team,Full-stack blood bank management system,https://gitlab.com/example/lifestream,https://lifestream-demo.com
+Mana-Corpus,NLP Team,Corpus analysis and visualization dashboard,https://gitlab.com/example/manacorpus,https://manacorpus-demo.com
+ICFAI Dashboard,Student Team,Streamlit app for student activity tracking,https://gitlab.com/example/icfaidashboard,https://icfaidashboard-demo.com
