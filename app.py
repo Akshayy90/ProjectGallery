@@ -27,7 +27,7 @@ teaminfo.columns = teaminfo.columns.str.strip()
 projects.columns = projects.columns.str.strip()
 
 # Validate required columns
-proj_required = {"Project Name", "Team Name", "Description", "GitLab Repo", "Production URL"}
+proj_required = {"Project Name", "Institute Name", "GitLab Repo", "Production URL"}
 team_required = {"Team Name", "Members", "GitLab Username", "Extra Info"}
 
 if not proj_required.issubset(projects.columns):
@@ -89,12 +89,11 @@ if st.session_state.current_team and st.session_state.current_team in team_dict:
     st.write(team_info["Extra Info"])
 
     # Show projects by this team
-    team_projects = projects[projects["Team Name"] == team_name]
+    team_projects = projects[projects["Institute Name"] == team_name]
     if not team_projects.empty:
         st.subheader("Projects by This Team")
         for _, project in team_projects.iterrows():
             with st.expander(project["Project Name"], expanded=False):
-                st.write(project["Description"])
                 st.markdown(f"""
                     <div style='display:flex;gap:8px;margin-top:10px'>
                         <a href="{project['Production URL']}" target="_blank" 
@@ -120,31 +119,95 @@ else:
         </div>
     """, unsafe_allow_html=True)
 
-    # Display project cards
-    cols_per_row = 3
-    for i, row in projects.iterrows():
-        col_idx = i % cols_per_row
-        if col_idx == 0:
-            cols = st.columns(cols_per_row, gap="large")
+    # Add custom CSS for consistent card sizing and spacing
+    st.markdown("""
+    <style>
+    .project-card {
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid #e6e6e6;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        position: relative;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 20px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .project-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .project-card h3 {
+        margin: 0 0 12px 0;
+        font-size: 1.1rem;
+        min-height: 2.5em;
+        color: white;
+        font-weight: bold;
+        padding-right: 20px;
+    }
+    .project-card p {
+        margin: 0 0 16px 0;
+        color: #555;
+        flex-grow: 1;
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+    .project-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: auto;
+    }
+    .project-buttons a {
+        text-decoration: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        text-align: center;
+        flex: 1;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+    .project-buttons a:hover {
+        transform: translateY(-1px);
+    }
+    .info-button {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        text-decoration: none;
+        font-size: 1.1em;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
 
-        with cols[col_idx]:
-            # Card with info button
-            st.markdown(f"""
-                <div style='border-radius:12px;padding:18px;border:1px solid #e6e6e6;
-                            box-shadow: 0 2px 6px rgba(0,0,0,0.05); position:relative;'>
-                    <div style='position:absolute; top:10px; right:10px;'>
-                        <a href="?team={urllib.parse.quote(row['Team Name'])}" style='text-decoration:none;' onclick="return true;">ℹ️</a>
-                    </div>
-                    <h3 style='margin:0'>{row['Project Name']}</h3>
-                    <p style='margin:6px 0 0; color:#555'><strong>Team:</strong> {row['Team Name']}</p>
-                    <p style='margin:8px 0 10px; color:#333'>{row['Description']}</p>
-                    <div style='display:flex;gap:8px'>
-                        <a href="{row['Production URL']}" target="_blank" 
-                           style='text-decoration:none;padding:8px 12px;border-radius:8px;
-                                  border:1px solid #0366d6;'>🌐 Live Demo</a>
-                        <a href="{row['GitLab Repo']}" target="_blank" 
-                           style='text-decoration:none;padding:8px 12px;border-radius:8px;
-                                  border:1px solid #28a745;'>📂 GitLab Repo</a>
-                    </div>
-                </div>
-            """, unsafe_allow_html=True)
+    }
+    .info-button:hover {
+
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+    # Display project cards in a responsive grid
+    cols_per_row = 3
+    for i in range(0, len(projects), cols_per_row):
+        cols = st.columns(cols_per_row, gap="large")
+        for col_idx in range(cols_per_row):
+            if i + col_idx < len(projects):
+                row = projects.iloc[i + col_idx]
+                with cols[col_idx]:
+                    st.markdown(f"""
+                        <div class='project-card'>
+                            <a href="?team={urllib.parse.quote(row['Institute Name'])}" class='info-button' title='View Team Info'>ℹ️</a>
+                            <h3>{row['Project Name']}</h3>
+                            <p><strong>Institute:</strong> {row['Institute Name']}</p>
+                            <div class='project-buttons'>
+                                <a href="{row['Production URL']}" target="_blank" 
+                                   style='border:1px solid #0366d6; color: #0366d6;'>🌐 Live Demo</a>
+                                <a href="{row['GitLab Repo']}" target="_blank" 
+                                   style='border:1px solid #28a745; color: #28a745;'>📂 GitLab Repo</a>
+                            </div>
+                        </div>
+                    """, unsafe_allow_html=True)
